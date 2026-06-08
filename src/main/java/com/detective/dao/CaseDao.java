@@ -102,4 +102,25 @@ public class CaseDao {
             }
         }
     }
+    public void batchInsertEvidence(List<String[]> evidenceList) throws SQLException {
+        String sql = "INSERT INTO detective_agency.evidence " +
+                "(case_id, description, location, importance) VALUES (?, ?, ?, ?)";
+        try (Connection conn = ConnectionManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            conn.setAutoCommit(false);
+
+            for (String[] e : evidenceList) {
+                ps.setInt(1, Integer.parseInt(e[0]));
+                ps.setString(2, e[1]);
+                ps.setString(3, e[2]);
+                ps.setInt(4, Integer.parseInt(e[3]));
+                ps.addBatch();
+            }
+
+            ps.executeBatch();
+            conn.commit();
+            System.out.println("Batch-вставка выполнена успешно");
+        }
+    }
 }
